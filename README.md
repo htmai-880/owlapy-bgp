@@ -31,10 +31,6 @@ from pathlib import Path
 from owlapy.owl_ontology import SyncOntology
 
 from owlapy_bgp.engine import BGPDataSet, QueryExecutor
-from owlapy_bgp.utils import startJVMWithBGP
-
-# Start the Java JVM with the owl-bgp dependency included
-startJVMWithBGP()
 
 ontology_path = Path("tests/data/pizza.owl").resolve()
 ontology = SyncOntology(str(ontology_path), load=True)
@@ -62,9 +58,6 @@ You can also create the dataset directly from an ontology file without construct
 
 ```python
 from owlapy_bgp.engine import BGPDataSet, QueryExecutor
-from owlapy_bgp.utils import startJVMWithBGP
-
-startJVMWithBGP()
 
 ontology_path = "tests/data/pizza.owl"
 dataset = BGPDataSet(ontology_path)
@@ -83,7 +76,6 @@ print(executor.execute_query(query, dataset))
 
 ## Notes for efficient use
 
-- Call `startJVMWithBGP()` once at startup if you want explicit control over the JVM initialization.
 - `QueryExecutor` will start the JVM automatically if it has not already started.
 - Keep your SPARQL queries fully prefixed and valid; the Java backend expects standard SPARQL syntax.
 - Use the returned DataFrame directly for filtering, analysis, or exporting to CSV/Parquet.

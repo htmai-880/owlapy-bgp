@@ -6,11 +6,13 @@ import jpype
 import pandas as pd
 from owlapy.owl_ontology import SyncOntology
 
-from owlapy_bgp.utils import startJVMWithBGP
-
 
 class BGPDataSet:
     def __init__(self, ontology: SyncOntology | str):
+        if not jpype.isJVMStarted():
+            from owlapy.static_funcs import startJVM
+
+            startJVM()  # Ensure the JVM is started before creating the dataset
         # noinspection PyUnresolvedReferences
         from org.semanticweb.sparql.arq import OWLOntologyDataSet
 
@@ -37,25 +39,12 @@ class BGPDataSet:
 class QueryExecutor:
     def __init__(self):
         if not jpype.isJVMStarted():
-            startJVMWithBGP()
+            from owlapy.static_funcs import startJVM
 
-        self._thread_local = threading.local()
+            startJVM()  # Ensure the JVM is started before creating the engine
+
         self._query_lock = threading.RLock()
-
-    def _get_j_bgp_engine(self):
-        """Return a Java engine instance scoped to the current thread.
-
-        `OWLReasonerSPARQLEngine` is stateful and not safe to share across threads.
-        Each worker thread therefore gets its own engine instance.
-        """
-        engine = getattr(self._thread_local, "engine", None)
-        if engine is None:
-            # noinspection PyUnresolvedReferences
-            from org.semanticweb.sparql import OWLReasonerSPARQLEngine
-
-            engine = OWLReasonerSPARQLEngine()
-            self._thread_local.engine = engine
-        return engine
+        self._engine = jpype.JClass("org.semanticweb.sparql.OWLReasonerSPARQLEngine")()
 
     def execute_query(self, query: str, dataset: BGPDataSet) -> pd.DataFrame:
         """
@@ -64,18 +53,26 @@ class QueryExecutor:
 
         :param query: The BGP query string to be executed.
         :param dataset: The BGPDataSet containing the ontology and data.
-        :return: A ResultSet containing the results of the query.
+        :return: A DataFrame containing SELECT results, or a one-row DataFrame with an
+            ``ASK`` column containing the boolean result for ASK queries.
         """
         # # noinspection PyUnresolvedReferences
         # from com.hp.hpl.jena.query import ResultSet
 
         # noinspection PyUnresolvedReferences
-        from com.hp.hpl.jena.query import ResultSetFormatter
+        from com.hp.hpl.jena.query import QueryFactory, ResultSetFormatter
 
         with self._query_lock:
             try:
-                engine = self._get_j_bgp_engine()
-                results = engine.execQuery(query, dataset.get_j_bgp_dataset())
+                j_query = QueryFactory.create(query)
+
+                if j_query.isAskType():
+                    ask_result = bool(
+                        self._engine.execAsk(j_query, dataset.get_j_bgp_dataset())
+                    )
+                    return pd.DataFrame({"ASK": [ask_result]})
+
+                results = self._engine.execQuery(j_query, dataset.get_j_bgp_dataset())
                 array_list = ResultSetFormatter.toList(results)
                 j_result_vars = results.getResultVars()
                 column_names = [str(var) for var in j_result_vars]

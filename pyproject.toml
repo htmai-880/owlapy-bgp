@@ -2,12 +2,15 @@
 requires = ["setuptools>=61", "wheel"]
 build-backend = "setuptools.build_meta"
 
+[project.entry-points."owlapy.jars"]
+owlapy_bgp = "owlapy_bgp.utils:jar_paths"
+
 [project]
 name = "owlapy-bgp"
 version = "0.1.1"
 description = "Additional package for OWLAPY to execute BGP queries on SyncOntology."
 dependencies = [
-    "owlapy>=1.6.7",
+    "owlapy>=1.7.0",
     "JPype1>=1.5.0",
     "pandas",
 ]
