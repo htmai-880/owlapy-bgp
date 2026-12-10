@@ -23,6 +23,10 @@ python -m pip install -e .
 
 If you are using this project as a dependency in another environment, install it normally via pip in that environment.
 
+## Dependencies
+
+The Java dependencies not already bundled by OWLAPY are included in the `extra_jar_dependencies`. Primarily, Apache Jena 6.3.0 is used under the hood.
+
 ## Quick start
 
 ```python

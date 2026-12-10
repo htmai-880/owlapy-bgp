@@ -56,11 +56,8 @@ class QueryExecutor:
         :return: A DataFrame containing SELECT results, or a one-row DataFrame with an
             ``ASK`` column containing the boolean result for ASK queries.
         """
-        # # noinspection PyUnresolvedReferences
-        # from com.hp.hpl.jena.query import ResultSet
-
         # noinspection PyUnresolvedReferences
-        from com.hp.hpl.jena.query import QueryFactory, ResultSetFormatter
+        from org.apache.jena.query import QueryFactory, ResultSetFormatter
 
         with self._query_lock:
             try:
