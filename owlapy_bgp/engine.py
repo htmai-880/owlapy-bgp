@@ -31,6 +31,21 @@ class BGPDataSet:
                 self.ontology.get_owlapi_ontology(), None
             )
 
+    @staticmethod
+    def from_owlapi_ontology(owlapi_ontology) -> "BGPDataSet":
+        """Create a BGPDataSet from an existing OWLAPI ontology."""
+        if not jpype.isJVMStarted():
+            from owlapy.static_funcs import startJVM
+
+            startJVM()  # Ensure the JVM is started before creating the dataset
+        # noinspection PyUnresolvedReferences
+        from org.semanticweb.sparql.arq import OWLOntologyDataSet
+
+        j_bgp_dataset = OWLOntologyDataSet(owlapi_ontology, None)
+        instance = BGPDataSet.__new__(BGPDataSet)
+        instance._j_bgp_dataset = j_bgp_dataset
+        return instance
+
     def get_j_bgp_dataset(self) -> Any:
         """Return the underlying Java OWLOntologyDataSet object."""
         return self._j_bgp_dataset
