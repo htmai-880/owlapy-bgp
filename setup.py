@@ -2,7 +2,7 @@ from setuptools import find_packages, setup
 
 setup(
     name="owlapy-bgp",
-    version="0.1.2",
+    version="0.1.4",
     description="Additional package for OWLAPY to execute BGP queries on SyncOntology.",
     packages=find_packages(),
     install_requires=[

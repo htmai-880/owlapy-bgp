@@ -7,7 +7,7 @@ owlapy_bgp = "owlapy_bgp.utils:jar_paths"
 
 [project]
 name = "owlapy-bgp"
-version = "0.1.1"
+version = "0.1.4"
 description = "Additional package for OWLAPY to execute BGP queries on SyncOntology."
 dependencies = [
     "owlapy>=1.7.0",
